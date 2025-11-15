@@ -1,31 +1,26 @@
-# Stage 1: Build the application using a Maven image
+# Stage 1: Build the application using Maven
 FROM maven:3.9.5-amazoncorretto-17 AS build
 
-# Set the working directory inside the container
-WORKDIR /app/server
-
-# Copy the pom.xml and download dependencies first (for better caching)
-COPY pom.xml .
-RUN mvn dependency:go-offline
-
-# Copy the rest of the source code
-COPY src ./src
-
-# Package the application into an executable JAR
-RUN mvn package -DskipTests
-
-# Stage 2: Create the final, lightweight runtime image
-# We use a lean JRE image for the final deployable container
-FROM amazoncorretto:17
-
-# Set the working directory inside the runtime container
+# Set working directory inside the container
 WORKDIR /app
 
-# Expose the default Spring Boot port
+# Copy pom.xml and download dependencies first
+COPY server/pom.xml ./pom.xml
+RUN mvn dependency:go-offline
+
+# Copy the source code
+COPY server/src ./src
+
+# Build the jar
+RUN mvn package -DskipTests
+
+# Stage 2: Runtime image
+FROM amazoncorretto:17
+WORKDIR /app
 EXPOSE 8080
 
-# Copy the built JAR from the build stage to the runtime stage
-COPY --from=build /app/server/target/evenodd-1.0.0.jar evenodd-app.jar
+# Copy the jar from build stage
+COPY --from=build /app/target/evenodd-1.0.0.jar evenodd-app.jar
 
-# Define the command to run the application
+# Run the app
 ENTRYPOINT ["java", "-jar", "evenodd-app.jar"]
