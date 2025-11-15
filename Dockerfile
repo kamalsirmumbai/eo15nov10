@@ -16,7 +16,7 @@ RUN mvn package -DskipTests
 
 # Stage 2: Create the final, lightweight runtime image
 # We use a lean JRE image for the final deployable container
-FROM amazoncorretto:17-jre
+FROM amazoncorretto:17
 
 # Set the working directory inside the runtime container
 WORKDIR /app
