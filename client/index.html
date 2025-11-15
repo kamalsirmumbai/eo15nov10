@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Even Odd Checker (Client)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 100px;
+        }
+        input, button {
+            font-size: 20px;
+            padding: 10px;
+        }
+        #result {
+            font-size: 22px;
+            margin-top: 20px;
+            color: darkblue;
+        }
+    </style>
+</head>
+<body>
+    <h1>Even or Odd Checker (Client)</h1>
+
+    <input type="number" id="num" placeholder="Enter a number">
+    <button onclick="checkNumber()">Check</button>
+
+    <div id="result"></div>
+
+    <script>
+        async function checkNumber() {
+            const num = document.getElementById("num").value;
+            if (!num) {
+                alert("Please enter a number!");
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:8080/check/${num}`);
+                const text = await response.text();
+                document.getElementById("result").innerText = text;
+            } catch (err) {
+                document.getElementById("result").innerText = "Server not reachable!" + err;
+            }
+        }
+    </script>
+</body>
+</html>
